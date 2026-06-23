@@ -1,0 +1,61 @@
+// server.js (Node.js + Express)
+const express = require('express');
+const cors = require('cors');
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+// የምዕራፍ መረጃ ማዕከል
+const trainingModules = {
+    1: { title: "የቆሻሻ አያያዝ መሰረቶች", video: "https://youtube.com/link1", text: "የ2000 ገጽ ጽሁፍ እዚህ..." },
+    2: { title: "ኮምፖስት አዘገጃጀት", video: "https://youtube.com/link2", text: "የኮምፖስት ዝርዝር..." }
+};
+
+app.post('/api/verify', (req, res) => {
+    const { score } = req.body;
+    res.json({ passed: score >= 80, message: score >= 80 ? "እንኳን ደስ አላችሁ!" : "ድጋሚ ይሞክሩ" });
+});
+
+app.listen(5000, () => console.log('Training system online on port 5000'));
+
+// -------------------------------------------------------------------------
+
+// App.js (React.js - UI)
+import React, { useState } from 'react';
+import jsPDF from 'jspdf';
+
+function App() {
+  const [name, setName] = useState('');
+  const [step, setStep] = useState('LOGIN');
+
+  const generateCert = () => {
+    const doc = new jsPDF();
+    doc.text("የደረቅ ቆሻሻ አያያዝ ስልጠና ሰርተፍኬት", 50, 20);
+    doc.text(`ለተከበሩ: ${name}`, 20, 50);
+    doc.text("በአቶ ቢሻው ግርማ እና በአቶ አበራ ሙላት ተፈርሟል", 20, 100);
+    doc.save('certificate.pdf');
+  };
+
+  return (
+    <div style={{ padding: '50px' }}>
+      {step === 'LOGIN' && (
+        <>
+          <h1>የስልጠና መግቢያ</h1>
+          <input onChange={(e) => setName(e.target.value)} placeholder="ስምዎን ያስገቡ" />
+          <button onClick={() => setStep('TRAINING')}>ስልጠና ጀምር</button>
+        </>
+      )}
+      {step === 'TRAINING' && (
+        <>
+          <h2>ምዕራፍ 1: የቆሻሻ መለያየት</h2>
+          <iframe src="https://youtube.com/embed/link" width="500" height="300" />
+          <p>የማንበቢያ ሰነድ እዚህ ይኖራል...</p>
+          <button onClick={() => setStep('QUIZ')}>ፈተና ውሰድ</button>
+        </>
+      )}
+      {step === 'QUIZ' && (
+        <button onClick={generateCert}>ሰርተፍኬት አውርድ</button>
+      )}
+    </div>
+  );
+}
